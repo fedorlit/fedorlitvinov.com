@@ -304,7 +304,7 @@ footer{padding:10px 0 30px}
 <script>
 const EMAIL = 'Fedorlit2550@gmail.com';
 const P = [
-  { name:'Restaurant FLK', cat:'E-commerce', tint:'--t1', imgs:['img/restaurant2.jpg','img/restaurant1.jpg'],
+  { name:'Restaurant FLK', cat:'E-commerce', tint:'--t1', imgs:['img/rest-bienvenida.jpg','img/rest-login.jpg','img/rest-menu.jpg','img/rest-productos.jpg','img/rest-detalle.jpg','img/rest-categorias.jpg','img/rest-recomendaciones.jpg','img/rest-carrito.jpg','img/rest-pago.jpg'],
     lead:'App de pedidos para restaurantes, con panel para que el local gestione su carta. Lista para publicarse en Google Play.',
     did:['Inicio de sesión con Google y perfiles en Firestore, sincronizados en tiempo real','Panel de administración: alta, edición y borrado de productos con imágenes en Firebase Storage','Clean Architecture con casos de uso, patrón repositorio, MVVM y Koin','Selector de país con la API RESTCountries y prefijo automático'],
     stack:['Kotlin','Jetpack Compose','Material 3','Firebase','Koin','Clean Architecture'], code:'https://github.com/fedorlit/Restaurant-FLK' },
@@ -498,7 +498,7 @@ list.querySelectorAll('.app').forEach(a=>{ const p = P[a.dataset.i]; const inl =
 const side = $('#side'), sidePhone = $('#sidePhone'), sideCap = $('#sideCap');
 fillPhone(sidePhone, P.flatMap(p=>p.imgs));
 tiltOn(side);
-let cur = -1, sub = 0;
+let cur = -1, sub = 0, turno = 0;
 function setActive(i){
   if (i === cur) return; cur = i; sub = 0;
   const p = P[i];
@@ -506,6 +506,13 @@ function setActive(i){
   side.style.setProperty('--tint', `var(${p.tint})`);
   stopDemos(); showIn(sidePhone, p.imgs[0]); sideCap.textContent = `${p.name} · ${p.cat}`;
   if (p.video && !reduce && !demoOff) playDemo(i);
+  // sin vídeo: las capturas se turnan en orden, en el móvil fijo y en el de la propia app (pantallas estrechas)
+  clearInterval(turno);
+  if (!p.video && !reduce && p.imgs.length > 1){
+    const inl = list.querySelector(`.app[data-i="${i}"] .inline`);
+    showIn(inl, p.imgs[0]);
+    turno = setInterval(()=>{ sub = (sub+1) % p.imgs.length; showIn(sidePhone, p.imgs[sub]); showIn(inl, p.imgs[sub]); }, 2600);
+  }
 }
 let demoOff = false;   // si alguien pausa una demo, las demás ya no arrancan solas
 list.addEventListener('click', e => {
@@ -516,7 +523,6 @@ list.addEventListener('click', e => {
   if (on) stopDemos(); else { setActive(i); playDemo(i); }
 });
 setActive(0);
-if (!reduce) setInterval(()=>{ const p = P[cur]; if (!p.video && p.imgs.length>1){ sub=(sub+1)%p.imgs.length; showIn(sidePhone,p.imgs[sub]); } }, 2600);
 const io = new IntersectionObserver(es=>{
   es.forEach(e=>{ if (e.isIntersecting) setActive(+e.target.dataset.i); });
 },{ rootMargin:'-45% 0px -45% 0px' });
